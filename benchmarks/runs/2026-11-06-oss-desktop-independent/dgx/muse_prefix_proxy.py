@@ -39,6 +39,8 @@ _s = importlib.util.spec_from_file_location("idli_modes", _p)
 modes = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(modes)
 NINE = urllib.parse.urlparse(modes.NINE_URL)
+EMBED = urllib.parse.urlparse(os.environ.get("IDLI_EMBED_URL", "http://127.0.0.1:8293"))
+RERANK = urllib.parse.urlparse(os.environ.get("IDLI_RERANK_URL", "http://127.0.0.1:8294"))
 
 
 SHARE_DIR = os.environ.get("IDLI_SHARE_DIR") or os.path.expanduser("~/idli-shares")
@@ -253,7 +255,11 @@ class H(http.server.BaseHTTPRequestHandler):
             except (OSError, ValueError):
                 return self.reply(502, "application/json", b'{"error": "the 9B did not answer"}')
         host, port = UP_HOST, int(UP_PORT)
-        if body is not None and self.command == "POST" and path in ("/v1/messages", "/v1/messages/count_tokens",
+        if self.command == "POST" and path == "/v1/embeddings":
+            host, port = EMBED.hostname, EMBED.port or 80
+        elif self.command == "POST" and path == "/v1/rerank":
+            host, port = RERANK.hostname, RERANK.port or 80
+        elif body is not None and self.command == "POST" and path in ("/v1/messages", "/v1/messages/count_tokens",
                                                                     "/v1/chat/completions"):
             try:
                 j = json.loads(body)
