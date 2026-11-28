@@ -15,7 +15,9 @@ It:
      An update replaces the code and keeps .venv;
   3. writes the private model's Claude settings (~/idli-insights/config/claude-t4gc/settings.json) from the template
      if missing, and with --token points them at silo (desktop/muse-connect.py; the secret is never printed);
-  4. runs desktop/setup-laptop.py (providers, .venv, the dashboard-links plugin) and desktop/idli-bootstrap.py
+  4. fetches the core this app is pinned to (core.lock: a silo commit) into ~/idli-insights/core/<commit> and
+     checks its contract (desktop/core.py; IDLI_CORE=<silo checkout> uses that one instead);
+  5. runs desktop/setup-laptop.py (providers, .venv, the dashboard-links plugin) and desktop/idli-bootstrap.py
      (Start here, Drivey, Builder) from the installed copy.
 It never writes credentials of its own. Google sign-in needs Idli's OAuth client file from the owner, out of band.
 """
@@ -70,7 +72,7 @@ def check():
         fail("Windows is not supported in the alpha. Use Linux or macOS (docs/idli-alpha-release.md).")
     if sys.version_info < (3, 10):
         fail(f"Python 3.10 or newer is needed (this is {sys.version.split()[0]}).")
-    missing = [n for n in ("claude", "node", "npm") if not shutil.which(n)]
+    missing = [n for n in ("claude", "node", "npm", "git") if not shutil.which(n)]
     if missing:
         fail("install " + ", ".join(missing) + " first. Claude Code: https://claude.com/claude-code ; "
              "Node 20+: https://nodejs.org")
@@ -138,6 +140,7 @@ def main():
         token = os.path.abspath(os.path.expanduser(sys.argv[i + 1]))
     copy_kit()
     model_settings(token)
+    run([sys.executable, os.path.join(DEST, "desktop", "core.py"), "fetch"])
     env = dict(os.environ, PATH=os.path.dirname(cli) + os.pathsep + os.environ.get("PATH", ""))
     run([sys.executable, os.path.join(DEST, "desktop", "setup-laptop.py")] + (["--dry-run"] if DRY else []), env)
     run([sys.executable, os.path.join(DEST, "desktop", "idli-bootstrap.py")] + (["--dry-run"] if DRY else []), env)

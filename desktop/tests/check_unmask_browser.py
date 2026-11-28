@@ -17,7 +17,7 @@ from test_journey import Fixture, home, privacy, formserver, uiswitch, idli_mcp
 from lib import reveals, ccproxy
 from playwright.sync_api import sync_playwright, expect
 
-ARTIFACTS=Path(__file__).resolve().parents[5]/'benchmarks/runs/2026-11-14-unmask-visuals'
+ARTIFACTS=Path(__file__).resolve().parents[2]/'benchmarks/runs/2026-11-14-unmask-visuals'
 SHOTS=ARTIFACTS/'shots'
 TEMPLATES=Path(__file__).resolve().parents[1]/'idli/claude-skills/newsroom-charts/templates'
 

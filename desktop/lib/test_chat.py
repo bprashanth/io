@@ -15,7 +15,7 @@ from lib import drivefetch, driveindex, drivestubs, formserver, home, idli_mcp, 
 from sites.files import tools as ft
 
 FIXTURE = Path(__file__).with_name('chat_fixtures')
-DRIVE = Path(__file__).resolve().parents[3] / '2026-11-13-grounded-9b/fixtures/drive'
+DRIVE = Path(__file__).resolve().parents[2] / 'benchmarks/runs/2026-11-13-grounded-9b/fixtures/drive'
 
 
 @pytest.fixture

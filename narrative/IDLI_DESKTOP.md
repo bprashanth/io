@@ -5,6 +5,20 @@ around Teams (still in git history: `git show 620f12e5:narrative/IDLI_DESKTOP.md
 **[built]** (in the code), **[tested]** (walked through in the app on the laptop's test accounts), **[idea]** or
 **[untested]**.
 
+**Update 2026-11-28: the core and its clients.**
+- **The core is silo:** the `idli` command, its two built-in interfaces (the terminal and Signal), and the
+  models it relies on.
+- **This desktop app is one client.** So are delegating to Claude Code and the app's own masking.
+- **The app now lives in `desktop/`** (moved from `benchmarks/runs/2026-11-06-oss-desktop-independent/cowork/`,
+  where a symlink now points).
+- **It imports the core as a pinned silo commit** (`desktop/core.lock`). It calls the core only through
+  `desktop/desktop/idli`, which checks the core's `idli version` contract.
+- **It carries no copy of the core's code any more.**
+- **How a client imports the core:** silo's `docs/clients.md`. **The app's side:** `desktop/README.md`. **The
+  record of this move:** `chronology/2026-11-28T1751-core-and-clients.md`.
+- **Nothing in the app's chat calls the core yet.** Moving the left pane onto `idli ask` is the next step to
+  discuss.
+
 **Update 2026-11-21:** the core is now [GOALS_V0.6.md](GOALS_V0.6.md), the scaffold as built and tested by the owner
 (search by words and meaning, the yes card, Clef as judge, kind chips, every sheet tab). Still headless: the app's
 left pane moves onto `idli ask` after Minis work there.

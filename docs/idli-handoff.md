@@ -7,6 +7,15 @@ This repo has a long history (event ladders, io, Codex, shield, Drivey, Teams). 
 Idli Desktop as sandboxes plus a command-line core.** The older material below is there to look things up, not to
 start from.
 
+## Checkpoint 2026-11-28: the core is silo, the app is a client in `desktop/`
+
+- **The app (Paseo setup) moved** from `benchmarks/runs/2026-11-06-oss-desktop-independent/cowork/` to `desktop/`.
+  The old path is a symlink to it.
+- **It imports the core as a pinned silo commit:** `desktop/core.lock`, `desktop/desktop/core.py`, and
+  `desktop/desktop/idli` as its only entry point. Read `desktop/README.md` and silo `docs/clients.md`.
+- **Record:** `chronology/2026-11-28T1751-core-and-clients.md`.
+- **Next to discuss:** putting the app's left pane on `idli ask`.
+
 ## Checkpoint 2026-11-21: the scaffold core, hands-on (read in this order)
 
 **Moved:** the core now lives in `../silo` (branch `idli-core`, `core/`, `docs/handoff.md`); continue there. io stays
