@@ -29,6 +29,25 @@ How the app imports the core:
 | `IDLI_CORE=/path/to/silo` | Development: use that checkout as it is. The contract is still checked on every call. |
 | `IDLI_CORE_REPO=<url or path>` | Clone from somewhere other than the lock's repo, for example a local silo whose commit isn't pushed yet. |
 
+### Or: core on the server, paired through Signal (2026-11-28)
+
+This works with no core on this computer, so there's nothing to install and no Windows work.
+
+1. The person sets up their workspace on Signal as usual, then runs
+   `python3 desktop/core.py pair https://silo.idli.cc`, or `install-idli.py --pair <url>`.
+2. It shows `pair 482913`. They send that to Idli on Signal.
+3. From then on, `desktop/idli ARGS` sends the arguments to silo's API.
+4. The API runs them in that person's own container, which mounts only their sandbox.
+
+**Details:**
+- The pairing is kept in `~/idli-insights/config/core-remote.json`, at 0600. The token is never printed.
+- `unpair` on Signal revokes the pairing on the server. `core.py unpair` forgets it on this computer.
+- `IDLI_CORE` still forces a local checkout.
+- `sync` isn't available from a paired computer. Scope is chosen on the setup page.
+- Server side: silo `bridges/api/README.md` (branch `signal-desktop`).
+- **Not live yet.** `silo.idli.cc` has no route to the API, and the bot runs single-peer mode. It was tested on the
+  DGX loopback.
+
 **The core and the app share `~/idli-insights`.** The silo token in `config/` reaches the models for both. Each
 sandbox's store is chosen with `IDLI_SANDBOX`.
 

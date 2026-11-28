@@ -14,7 +14,11 @@ start from.
 - **It imports the core as a pinned silo commit:** `desktop/core.lock`, `desktop/desktop/core.py`, and
   `desktop/desktop/idli` as its only entry point. Read `desktop/README.md` and silo `docs/clients.md`.
 - **Record:** `chronology/2026-11-28T1751-core-and-clients.md`.
-- **Next to discuss:** putting the app's left pane on `idli ask`.
+- **Later the same day,** pairing through Signal: `desktop/core.py pair <url>`. `desktop/idli` then runs on silo's
+  API, in a per-tester container (silo branch `signal-desktop`). It is tested on the DGX loopback and not live:
+  silo `handoff/signal-desktop.md` lists what is left. Record:
+  `chronology/2026-11-28T1954-desktop-pairs-through-signal.md`.
+- **Next to discuss:** putting the app's left pane on `desktop/idli ask`.
 
 ## Checkpoint 2026-11-21: the scaffold core, hands-on (read in this order)
 

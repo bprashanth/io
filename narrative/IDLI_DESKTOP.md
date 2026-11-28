@@ -19,6 +19,16 @@ around Teams (still in git history: `git show 620f12e5:narrative/IDLI_DESKTOP.md
 - **Nothing in the app's chat calls the core yet.** Moving the left pane onto `idli ask` is the next step to
   discuss.
 
+**Update 2026-11-28, later: the app can use the core on the server.**
+- **What changed:** a person pairs their computer by sending `pair <code>` to Idli on Signal. `desktop/idli` then
+  runs on silo's API, in that person's own container, which mounts only their sandbox. Nothing of the core is
+  installed on the computer, and that's also the way round Windows.
+- **What the evidence supports:** isolation per tester holds, tested with a canary, and answers match a local run.
+- **Still uncertain:**
+  - it isn't live: no public route, and the bot isn't in multi-tester mode;
+  - the chat isn't on it yet.
+- **More:** `chronology/2026-11-28T1954-desktop-pairs-through-signal.md` and silo `bridges/api/README.md`.
+
 **Update 2026-11-21:** the core is now [GOALS_V0.6.md](GOALS_V0.6.md), the scaffold as built and tested by the owner
 (search by words and meaning, the yes card, Clef as judge, kind chips, every sheet tab). Still headless: the app's
 left pane moves onto `idli ask` after Minis work there.

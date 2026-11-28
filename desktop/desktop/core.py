@@ -1,27 +1,41 @@
 #!/usr/bin/env python3
-"""The desktop app's core: the silo commit pinned in ../core.lock, called only through its `idli` command.
+"""The desktop app's core, called only through its `idli` command. Two ways to reach it:
 
-  python3 desktop/core.py                where the core is, and whether it matches the lock
+  remote (the default once paired): silo's API runs `idli` in this person's own container on the server.
+  python3 desktop/core.py pair URL [--label NAME]   show a code; send `pair <code>` to Idli on Signal; done
+  python3 desktop/core.py unpair                    forget this computer's pairing (Signal `unpair` revokes it)
+
+  local: the silo commit pinned in ../core.lock, run on this computer.
   python3 desktop/core.py fetch          clone the pinned commit to ~/idli-insights/core/<commit> and make its .venv
-  python3 desktop/core.py idli ARGS..    run the core's idli (desktop/idli does this)
+
+  python3 desktop/core.py                which core is used, and whether it matches the lock
+  python3 desktop/core.py idli ARGS..    run idli on that core (desktop/idli does this)
 
   IDLI_CORE=/path/to/silo       use that checkout as it is (development). The contract is still checked.
   IDLI_CORE_REPO=<url or path>  clone from here instead of the lock's repo (a mirror, or an unpushed local silo)
 
+Pairing is kept in ~/idli-insights/config/core-remote.json (0600). A silo Access token in the same config folder
+(silo.json, silo-access.json or muse-access.json) is sent as Cloudflare Access headers, never printed.
 The contract is silo's docs/clients.md: `idli version -o json` reports {"core", "contract", "commit"}, and a core
 whose contract differs from the lock's is refused. Standard library only; Linux and macOS.
 """
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]
 LOCK = APP / "core.lock"
 HOME = Path(os.environ.get("IDLI_HOME") or Path.home() / "idli-insights").expanduser()
 CHECKED = ".desktop-contract"   # written in a fetched core after its contract checked out
+REMOTE = HOME / "config" / "core-remote.json"
+ACCESS_FILES = ("silo.json", "silo-access.json", "muse-access.json")
 
 
 class CoreError(Exception):
@@ -100,7 +114,93 @@ def fetch():
     return info
 
 
+# ---- remote: silo's API (bridges/api) ----
+
+def _headers(token=None):
+    h = {"Content-Type": "application/json", "User-Agent": "idli-desktop"}
+    for name in ACCESS_FILES:
+        f = HOME / "config" / name
+        if f.exists():
+            a = json.loads(f.read_text())
+            if a.get("client_id") and a.get("client_secret"):
+                h["CF-Access-Client-Id"], h["CF-Access-Client-Secret"] = a["client_id"], a["client_secret"]
+            break
+    if token:
+        h["Authorization"] = "Bearer " + token
+    return h
+
+
+def _call(url, path, body=None, token=None, timeout=60):
+    req = urllib.request.Request(url.rstrip("/") + path, None if body is None else json.dumps(body).encode(),
+                                 _headers(token))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read() or b"{}")
+        except ValueError:
+            return e.code, {}
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        raise CoreError(f"can't reach {url}: {getattr(e, 'reason', e)}")
+
+
+def remote():
+    """This computer's pairing, if it has one (and IDLI_CORE doesn't ask for a local checkout)."""
+    if os.environ.get("IDLI_CORE") or not REMOTE.exists():
+        return None
+    return json.loads(REMOTE.read_text())
+
+
+def remote_check(url):
+    st, info = _call(url, "/v1/version")
+    if st != 200:
+        raise CoreError(f"{url} has no core API (HTTP {st})")
+    if info.get("contract") != lock()["contract"]:
+        raise CoreError(f"the core at {url} speaks contract {info.get('contract')}, this app needs "
+                        f"{lock()['contract']}")
+    return info
+
+
+def pair(url, label=None, wait=600):
+    info = remote_check(url)
+    st, p = _call(url, "/v1/pair/start", {"label": label or socket.gethostname()})
+    if st != 200:
+        raise CoreError(f"pairing didn't start (HTTP {st})")
+    print(f"To pair this computer, send this to Idli on Signal:\n\n    pair {p['code']}\n\n"
+          f"Waiting (the code lasts 10 minutes)...", flush=True)
+    end = time.time() + wait
+    while time.time() < end:
+        st, got = _call(url, "/v1/pair/claim", {"pair_id": p["pair_id"], "poll": p["poll"]})
+        if st == 200:
+            REMOTE.parent.mkdir(parents=True, exist_ok=True)
+            fd = os.open(REMOTE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w") as f:
+                json.dump({"url": url.rstrip("/"), "token": got["token"], "device_id": got.get("device_id"),
+                           "google_email": got.get("google_email", ""), "core": info.get("core"),
+                           "contract": info.get("contract")}, f)
+            return got
+        if st != 202:
+            raise CoreError("the code expired or was already used. Run pair again for a new one.")
+        time.sleep(2)
+    raise CoreError("no `pair` message arrived in time. Run pair again for a new code.")
+
+
+def remote_idli(r, args):
+    st, out = _call(r["url"], "/v1/idli", {"args": args}, r["token"], timeout=900)
+    if st == 401:
+        raise CoreError("this computer isn't paired any more. Run: python3 desktop/core.py pair " + r["url"])
+    if st != 200:
+        raise CoreError(out.get("error") or f"HTTP {st}")
+    sys.stdout.write(out.get("stdout", ""))
+    sys.stderr.write(out.get("stderr", ""))
+    return out.get("exit", 1)
+
+
 def idli(args):
+    r = remote()
+    if r:
+        sys.exit(remote_idli(r, args))
     lk = lock()
     r = root(lk)
     marker = r / CHECKED
@@ -115,9 +215,23 @@ def main(argv):
     try:
         if argv[:1] == ["idli"]:
             idli(argv[1:])
+        elif argv[:1] == ["pair"] and len(argv) >= 2:
+            label = argv[argv.index("--label") + 1] if "--label" in argv[:-1] else None
+            got = pair(argv[1], label)
+            print(f"Paired" + (f" with {got['google_email']}'s workspace" if got.get("google_email") else "")
+                  + ". desktop/idli now runs on the server.")
+        elif argv[:1] == ["unpair"]:
+            if REMOTE.exists():
+                REMOTE.unlink()
+            print("Forgot this computer's pairing (send `unpair` on Signal to revoke it on the server too).")
         elif argv[:1] == ["fetch"]:
             info = fetch()
             print(f"core {info['core']} (contract {info['contract']}) ready at {root()}")
+        elif not argv and remote():
+            r = remote()
+            info = remote_check(r["url"])
+            print(f"core {info['core']} (contract {info['contract']}) on {r['url']}, paired"
+                  + (f" as {r['google_email']}" if r.get("google_email") else ""))
         elif not argv:
             info = check()
             print(f"core {info['core']} (contract {info['contract']}, commit {(info.get('commit') or '?')[:12]}) "
