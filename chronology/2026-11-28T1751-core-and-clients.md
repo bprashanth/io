@@ -56,7 +56,7 @@
 - **The desktop CI set** (`tests`, `lib/test_ccproxy.py`, `lib/test_privacy.py`, with an empty HOME): 342 passed,
   6 skipped.
 - **Silo's core tests:** 37 passed.
-- **The kit:** see the addendum below.
+- **The kit** (`make-idli-kit.sh`, from commit 2f2ddea5): 1.2 MB. It carries `core.lock` and `desktop/core.py`. Run from the unpacked kit with a fresh `IDLI_HOME`, `core.py fetch` and `desktop/idli version` both worked. `install-idli.py --dry-run`, in an empty HOME with stand-in `claude`, `node`, `npm` and `paseo`, showed the new `core.py fetch` step before `setup-laptop`. A full install, with the real Paseo and the npm plugin build, was not rerun.
 
 ## Corrections to the owner's picture
 - **Silo does mask, narrowly.** `ask --mapper remote` masks the question before idli-remote sees it
