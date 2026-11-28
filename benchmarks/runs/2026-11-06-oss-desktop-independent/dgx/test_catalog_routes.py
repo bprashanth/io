@@ -157,5 +157,49 @@ class CatalogRoutes(unittest.TestCase):
         self.assertEqual(r.status, 405)
 
 
+class SiloApiRoute(unittest.TestCase):
+    """silo.idli.cc/v1/pair/*, /v1/idli and /v1/version reach silo's per-tester API (bridges/api), headers intact."""
+
+    def test_api_paths_reach_silo_api(self):
+        seen = []
+
+        class Api(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                n = int(self.headers.get("content-length") or 0)
+                seen.append((self.command, self.path, self.headers.get("Authorization"), self.rfile.read(n)))
+                b = b'{"ok": true}'
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(b)))
+                self.end_headers()
+                self.wfile.write(b)
+            do_GET = do_POST
+
+            def log_message(self, *a):
+                pass
+
+        api = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Api)
+        threading.Thread(target=api.serve_forever, daemon=True).start()
+        old = R.SILO_API
+        R.SILO_API = R.urllib.parse.urlparse(f"http://127.0.0.1:{api.server_address[1]}")
+        router = http.server.ThreadingHTTPServer(("127.0.0.1", 0), R.H)
+        threading.Thread(target=router.serve_forever, daemon=True).start()
+        try:
+            for method, path in [("POST", "/v1/pair/start"), ("POST", "/v1/idli"), ("GET", "/v1/version")]:
+                c = http.client.HTTPConnection("127.0.0.1", router.server_address[1], timeout=10)
+                c.request(method, path, body=b'{"args": ["help"]}' if method == "POST" else None,
+                          headers={"Authorization": "Bearer idd_x"})
+                r = c.getresponse()
+                self.assertEqual((r.status, r.read()), (200, b'{"ok": true}'), path)
+                c.close()
+            self.assertEqual([s[:3] for s in seen], [("POST", "/v1/pair/start", "Bearer idd_x"),
+                                                     ("POST", "/v1/idli", "Bearer idd_x"),
+                                                     ("GET", "/v1/version", "Bearer idd_x")])
+        finally:
+            R.SILO_API = old
+            for s in (router, api):
+                s.shutdown()
+                s.server_close()
+
+
 if __name__ == "__main__":
     unittest.main()

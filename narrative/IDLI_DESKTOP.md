@@ -25,7 +25,8 @@ around Teams (still in git history: `git show 620f12e5:narrative/IDLI_DESKTOP.md
   installed on the computer, and that's also the way round Windows.
 - **What the evidence supports:** isolation per tester holds, tested with a canary, and answers match a local run.
 - **Still uncertain:**
-  - it isn't live: no public route, and the bot isn't in multi-tester mode;
+  - only the owner has paired so far (the DGX, over real Signal, that evening; `ask` took 3.6 s);
+  - new testers still need the web setup page on `silo.idli.cc`, which isn't routed;
   - the chat isn't on it yet.
 - **More:** `chronology/2026-11-28T1954-desktop-pairs-through-signal.md` and silo `bridges/api/README.md`.
 

@@ -45,8 +45,10 @@ This works with no core on this computer, so there's nothing to install and no W
 - `IDLI_CORE` still forces a local checkout.
 - `sync` isn't available from a paired computer. Scope is chosen on the setup page.
 - Server side: silo `bridges/api/README.md` (branch `signal-desktop`).
-- **Not live yet.** `silo.idli.cc` has no route to the API, and the bot runs single-peer mode. It was tested on the
-  DGX loopback.
+- **Live on the DGX since 2026-11-28.** `https://silo.idli.cc` reaches the API through the router, with the same
+  Access token as the models. On the DGX itself, pair with `http://127.0.0.1:8185`. Pairing works over real Signal.
+- **More than one computer:** each `pair` adds one (for example the laptop and the DGX). `status` on Signal names
+  them, and `unpair` removes all of them.
 
 **The core and the app share `~/idli-insights`.** The silo token in `config/` reaches the models for both. Each
 sandbox's store is chosen with `IDLI_SANDBOX`.

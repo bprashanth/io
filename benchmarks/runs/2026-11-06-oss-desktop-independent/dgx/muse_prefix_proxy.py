@@ -12,6 +12,8 @@ GET /idli/catalog/catalog.json, GET|HEAD /idli/catalog/files/<path>: the trusted
   /mnt/seagate/silo/idli-catalog). POST /idli/catalog/requests asks for a new tool; GET lists the requests.
 POST /idli/share (an Idli skill bundle, a zip) -> {"code": "IDLI-XXXX-XXXX"}; GET /idli/share/<code> -> the bundle.
   Sharing what Idli learned by a short code (cowork/lib/share.py); bundles hold no rows of anyone's data.
+/v1/pair/*, /v1/idli, /v1/version: silo's per-tester API (IDLI_SILO_API_URL, default 127.0.0.1:18771; silo
+  bridges/api): a computer paired through Signal runs `idli` in that tester's own container.
 Everything else passes through to Muse unchanged, streamed.
 
 Usage: muse_prefix_proxy.py [LISTEN_PORT=8185] [UPSTREAM=127.0.0.1:8181]   (binds 127.0.0.1 only)
@@ -41,6 +43,7 @@ _s.loader.exec_module(modes)
 NINE = urllib.parse.urlparse(modes.NINE_URL)
 EMBED = urllib.parse.urlparse(os.environ.get("IDLI_EMBED_URL", "http://127.0.0.1:8293"))
 RERANK = urllib.parse.urlparse(os.environ.get("IDLI_RERANK_URL", "http://127.0.0.1:8294"))
+SILO_API = urllib.parse.urlparse(os.environ.get("IDLI_SILO_API_URL", "http://127.0.0.1:18771"))
 
 
 SHARE_DIR = os.environ.get("IDLI_SHARE_DIR") or os.path.expanduser("~/idli-shares")
@@ -259,6 +262,8 @@ class H(http.server.BaseHTTPRequestHandler):
             host, port = EMBED.hostname, EMBED.port or 80
         elif self.command == "POST" and path == "/v1/rerank":
             host, port = RERANK.hostname, RERANK.port or 80
+        elif path.startswith("/v1/pair/") or path in ("/v1/idli", "/v1/version"):
+            host, port = SILO_API.hostname, SILO_API.port or 80
         elif body is not None and self.command == "POST" and path in ("/v1/messages", "/v1/messages/count_tokens",
                                                                     "/v1/chat/completions"):
             try:

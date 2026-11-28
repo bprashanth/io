@@ -15,9 +15,11 @@ start from.
   `desktop/desktop/idli` as its only entry point. Read `desktop/README.md` and silo `docs/clients.md`.
 - **Record:** `chronology/2026-11-28T1751-core-and-clients.md`.
 - **Later the same day,** pairing through Signal: `desktop/core.py pair <url>`. `desktop/idli` then runs on silo's
-  API, in a per-tester container (silo branch `signal-desktop`). It is tested on the DGX loopback and not live:
-  silo `handoff/signal-desktop.md` lists what is left. Record:
-  `chronology/2026-11-28T1954-desktop-pairs-through-signal.md`.
+  API, in a per-tester container (silo branch `signal-desktop`). It went live on the DGX that evening: the bot runs
+  multi-tester mode, `silo-api.service` serves it, and the router (8185) routes `/v1/pair/*`, `/v1/idli` and
+  `/v1/version`. The DGX's own `desktop/idli` is paired (`~/idli-insights/config/core-remote.json`; `core.py unpair`
+  goes back to local). Silo `handoff/signal-desktop.md` lists what is left. Records:
+  `chronology/2026-11-28T1954-desktop-pairs-through-signal.md` and `chronology/2026-11-28T2155-pairing-live.md`.
 - **Next to discuss:** putting the app's left pane on `desktop/idli ask`.
 
 ## Checkpoint 2026-11-21: the scaffold core, hands-on (read in this order)
