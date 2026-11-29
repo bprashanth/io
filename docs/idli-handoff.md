@@ -20,7 +20,12 @@ start from.
   `/v1/version`. The DGX's own `desktop/idli` is paired (`~/idli-insights/config/core-remote.json`; `core.py unpair`
   goes back to local). Silo `handoff/signal-desktop.md` lists what is left. Records:
   `chronology/2026-11-28T1954-desktop-pairs-through-signal.md` and `chronology/2026-11-28T2155-pairing-live.md`.
-- **Next to discuss:** putting the app's left pane on `desktop/idli ask`.
+- **2026-11-29:** silo's setup page is real (Google sign-in through `silo.idli.cc` behind a Cloudflare email
+  gate, the person's real Drive folders, "All of my Drive", sync in the person's container). Paired,
+  `desktop/idli sync` triggers that same sync (`POST /v1/sync`); local syncs stay user-managed. The router also sends
+  `/v1/sync`, `/setup/*` and `/oauth/google/callback` to silo. `desktop/core.lock` pins silo d8040a5 (core 0.6.1).
+  Silo's guides: `docs/gateway.md`, `docs/sandboxes.md`. Record: `chronology/2026-11-29T1030-desktop-sync-via-silo.md`.
+- **Next to discuss:** a pairing screen in the app, and putting the app's left pane on `desktop/idli ask`.
 
 ## Checkpoint 2026-11-21: the scaffold core, hands-on (read in this order)
 

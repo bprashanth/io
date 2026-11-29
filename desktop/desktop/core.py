@@ -4,6 +4,8 @@
   remote (the default once paired): silo's API runs `idli` in this person's own container on the server.
   python3 desktop/core.py pair URL [--label NAME]   show a code; send `pair <code>` to Idli on Signal; done
   python3 desktop/core.py unpair                    forget this computer's pairing (Signal `unpair` revokes it)
+  desktop/idli sync                                 when paired: sync the scope picked on silo's setup page, on the
+                                                    server (POST /v1/sync, the same as `sync` on Signal)
 
   local: the silo commit pinned in ../core.lock, run on this computer.
   python3 desktop/core.py fetch          clone the pinned commit to ~/idli-insights/core/<commit> and make its .venv
@@ -197,10 +199,37 @@ def remote_idli(r, args):
     return out.get("exit", 1)
 
 
+def remote_sync(r, wait=True, every=float(os.environ.get("IDLI_SYNC_POLL", "5"))):
+    """Paired: the server syncs this person's saved scope in their container. `sync gmail` and the like are not
+    passed through: what to sync is chosen on the setup page (silo docs/sandboxes.md). Ctrl+C stops waiting only."""
+    st, out = _call(r["url"], "/v1/sync", {}, r["token"])
+    if st == 401:
+        raise CoreError("this computer isn't paired any more. Run: python3 desktop/core.py pair " + r["url"])
+    if st != 202:
+        raise CoreError(out.get("error") or f"HTTP {st}")
+    shown = 0
+    while wait and out.get("state") == "running":
+        time.sleep(every)
+        out = _call(r["url"], "/v1/sync", None, r["token"])[1]
+        for d in (out.get("done") or [])[shown:]:
+            print(f"{d['step']}: {d.get('said', '')}", flush=True)
+        shown = len(out.get("done") or [])
+    if out.get("state") == "running":
+        print("Syncing on the server. `desktop/idli sync` again shows how it went.")
+        return 0
+    for d in (out.get("done") or [])[shown:]:
+        print(f"{d['step']}: {d.get('said', '')}")
+    if out.get("state") != "done":
+        print(f"The sync {out.get('state')}: {out.get('error', '')}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def idli(args):
     r = remote()
     if r:
-        sys.exit(remote_idli(r, args))
+        verb = next((a for a in args if not a.startswith("-v")), "")
+        sys.exit(remote_sync(r) if verb == "sync" else remote_idli(r, args))
     lk = lock()
     r = root(lk)
     marker = r / CHECKED

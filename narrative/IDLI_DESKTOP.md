@@ -26,8 +26,16 @@ around Teams (still in git history: `git show 620f12e5:narrative/IDLI_DESKTOP.md
 - **What the evidence supports:** isolation per tester holds, tested with a canary, and answers match a local run.
 - **Still uncertain:**
   - only the owner has paired so far (the DGX, over real Signal, that evening; `ask` took 3.6 s);
-  - new testers still need the web setup page on `silo.idli.cc`, which isn't routed;
   - the chat isn't on it yet.
+
+**Update 2026-11-29: the app syncs the way Signal does.**
+- **What changed:** silo's setup page now signs people into Google and syncs their real Gmail, Calendar and Drive
+  (all of it, or picked folders) in their own container. A paired app's `desktop/idli sync` starts that same sync; it
+  can't choose the scope. Syncs on a person's own computer stay theirs to run.
+- **What the evidence supports:** a real sync for a test account (195 emails, 7 events, 1 file) took 107 s, and the
+  app's sync reaches the server (it said "Connect Google on the setup page first" for a workspace without Google).
+- **Still uncertain:** WhatsApp has no server path yet; the app has no pairing screen; nobody but the owner has
+  tried it. Silo's `docs/gateway.md` and `docs/sandboxes.md` are the design.
 - **More:** `chronology/2026-11-28T1954-desktop-pairs-through-signal.md` and silo `bridges/api/README.md`.
 
 **Update 2026-11-21:** the core is now [GOALS_V0.6.md](GOALS_V0.6.md), the scaffold as built and tested by the owner

@@ -179,12 +179,14 @@ class SiloApiRoute(unittest.TestCase):
 
         api = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Api)
         threading.Thread(target=api.serve_forever, daemon=True).start()
-        old = R.SILO_API
-        R.SILO_API = R.urllib.parse.urlparse(f"http://127.0.0.1:{api.server_address[1]}")
+        old = R.SILO_API, R.SILO_SETUP
+        R.SILO_API = R.SILO_SETUP = R.urllib.parse.urlparse(f"http://127.0.0.1:{api.server_address[1]}")
         router = http.server.ThreadingHTTPServer(("127.0.0.1", 0), R.H)
         threading.Thread(target=router.serve_forever, daemon=True).start()
         try:
-            for method, path in [("POST", "/v1/pair/start"), ("POST", "/v1/idli"), ("GET", "/v1/version")]:
+            for method, path in [("POST", "/v1/pair/start"), ("POST", "/v1/idli"), ("GET", "/v1/version"),
+                                 ("POST", "/v1/sync"),
+                                 ("GET", "/setup/tok"), ("GET", "/oauth/google/callback?state=s&code=c")]:
                 c = http.client.HTTPConnection("127.0.0.1", router.server_address[1], timeout=10)
                 c.request(method, path, body=b'{"args": ["help"]}' if method == "POST" else None,
                           headers={"Authorization": "Bearer idd_x"})
@@ -193,9 +195,12 @@ class SiloApiRoute(unittest.TestCase):
                 c.close()
             self.assertEqual([s[:3] for s in seen], [("POST", "/v1/pair/start", "Bearer idd_x"),
                                                      ("POST", "/v1/idli", "Bearer idd_x"),
-                                                     ("GET", "/v1/version", "Bearer idd_x")])
+                                                     ("GET", "/v1/version", "Bearer idd_x"),
+                                                     ("POST", "/v1/sync", "Bearer idd_x"),
+                                                     ("GET", "/setup/tok", "Bearer idd_x"),
+                                                     ("GET", "/oauth/google/callback?state=s&code=c", "Bearer idd_x")])
         finally:
-            R.SILO_API = old
+            R.SILO_API, R.SILO_SETUP = old
             for s in (router, api):
                 s.shutdown()
                 s.server_close()

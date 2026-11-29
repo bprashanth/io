@@ -43,7 +43,12 @@ This works with no core on this computer, so there's nothing to install and no W
 - The pairing is kept in `~/idli-insights/config/core-remote.json`, at 0600. The token is never printed.
 - `unpair` on Signal revokes the pairing on the server. `core.py unpair` forgets it on this computer.
 - `IDLI_CORE` still forces a local checkout.
-- `sync` isn't available from a paired computer. Scope is chosen on the setup page.
+- **Sync when paired:** `desktop/idli sync` asks the server to sync the scope the person picked on silo's setup page
+  (Gmail, Calendar, all of Drive or some folders), in their container, and waits for it (`POST`/`GET /v1/sync`).
+  It's the same sync as `sync` on Signal. What to sync is chosen only on the setup page.
+- **Local syncs are user-managed.** Unpaired, `desktop/idli sync gmail` runs on this computer's own sandbox as
+  before; the server never reads or copies it.
+- How people and clients authenticate, and what a sandbox is: silo `docs/gateway.md` and `docs/sandboxes.md`.
 - Server side: silo `bridges/api/README.md` (branch `signal-desktop`).
 - **Live on the DGX since 2026-11-28.** `https://silo.idli.cc` reaches the API through the router, with the same
   Access token as the models. On the DGX itself, pair with `http://127.0.0.1:8185`. Pairing works over real Signal.

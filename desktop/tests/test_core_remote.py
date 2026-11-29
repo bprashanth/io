@@ -19,6 +19,7 @@ SHIM = APP / 'desktop' / 'idli'
 class FakeApi:
     def __init__(self, contract=1):
         self.contract, self.claims, self.calls, self.revoked = contract, 0, [], False
+        self.sync_polls, self.sync_started = 0, 0
         api = self
 
         class H(BaseHTTPRequestHandler):
@@ -33,6 +34,12 @@ class FakeApi:
                 self.wfile.write(b)
 
             def do_GET(self):
+                if self.path == '/v1/sync':
+                    api.sync_polls += 1
+                    gm = {'step': 'sync gmail', 'exit': 0, 'said': 'mail: 12 new'}
+                    dr = {'step': 'sync drive', 'exit': 0, 'said': 'files: 3 listed'}
+                    return self._send(200, {'state': 'running', 'done': [gm]} if api.sync_polls < 2 else
+                                      {'state': 'done', 'done': [gm, dr]})
                 self._send(200, {'core': '0.6.0', 'contract': api.contract, 'commit': None})
 
             def do_POST(self):
@@ -46,6 +53,9 @@ class FakeApi:
                     return self._send(202, {'status': 'pending'}) if api.claims < 2 else \
                         self._send(200, {'status': 'ok', 'token': 'idd_tok', 'device_id': 'd1',
                                          'google_email': 'a@example.org'})
+                if self.path == '/v1/sync':
+                    api.sync_started += 1
+                    return self._send(202, {'state': 'running', 'done': []})
                 if self.path == '/v1/idli':
                     if api.revoked or self.headers.get('Authorization') != 'Bearer idd_tok':
                         return self._send(401, {'error': 'not paired'})
@@ -87,6 +97,14 @@ class RemoteCore(unittest.TestCase):
         self.assertEqual((p.returncode, p.stdout, p.stderr), (3, 'server says: list mail --count\n', 'a note\n'))
         self.assertEqual(self.api.calls, [['list', 'mail', '--count']])
         self.assertIn('paired as a@example.org', run([sys.executable, str(CORE_PY)], self.home).stdout)
+
+    def test_sync_when_paired_uses_the_servers_sync(self):
+        """Paired, `desktop/idli sync` is POST /v1/sync (the scope from the setup page), never `idli sync` itself."""
+        run([sys.executable, str(CORE_PY), 'pair', self.api.url], self.home)
+        p = run([str(SHIM), 'sync', 'gmail'], self.home, IDLI_SYNC_POLL='0.05')
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(p.stdout, 'sync gmail: mail: 12 new\nsync drive: files: 3 listed\n')
+        self.assertEqual((self.api.sync_started, self.api.calls), (1, []))
 
     def test_revoked_pairing_says_how_to_pair_again(self):
         run([sys.executable, str(CORE_PY), 'pair', self.api.url], self.home)
