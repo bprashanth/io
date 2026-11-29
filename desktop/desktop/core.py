@@ -169,8 +169,9 @@ def pair(url, label=None, wait=600):
     st, p = _call(url, "/v1/pair/start", {"label": label or socket.gethostname()})
     if st != 200:
         raise CoreError(f"pairing didn't start (HTTP {st})")
-    print(f"To pair this computer, send this to Idli on Signal:\n\n    pair {p['code']}\n\n"
-          f"Waiting (the code lasts 10 minutes)...", flush=True)
+    # The server words the instruction (silo's /pair command); older servers send no `say`.
+    say = p.get("say") or f"Send /pair {p['code']} to Idli on Signal."
+    print(f"{say}\n\nWaiting (the code lasts 10 minutes)...", flush=True)
     end = time.time() + wait
     while time.time() < end:
         st, got = _call(url, "/v1/pair/claim", {"pair_id": p["pair_id"], "poll": p["poll"]})

@@ -35,7 +35,7 @@ This works with no core on this computer, so there's nothing to install and no W
 
 1. The person sets up their workspace on Signal as usual, then runs
    `python3 desktop/core.py pair https://silo.idli.cc`, or `install-idli.py --pair <url>`.
-2. It shows `pair 482913`. They send that to Idli on Signal.
+2. It shows `/pair 482913`. They send that to Idli on Signal (`/help` there lists every command).
 3. From then on, `desktop/idli ARGS` sends the arguments to silo's API.
 4. The API runs them in that person's own container, which mounts only their sandbox.
 

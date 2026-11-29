@@ -88,7 +88,7 @@ class RemoteCore(unittest.TestCase):
     def test_pair_then_idli_runs_on_the_server(self):
         p = run([sys.executable, str(CORE_PY), 'pair', self.api.url, '--label', 'test laptop'], self.home)
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertIn('pair 123456', p.stdout)
+        self.assertIn('/pair 123456', p.stdout)
         self.assertIn("a@example.org's workspace", p.stdout)
         f = self.home / 'config' / 'core-remote.json'
         self.assertEqual(stat.S_IMODE(f.stat().st_mode), 0o600)
