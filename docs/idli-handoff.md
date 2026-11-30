@@ -7,6 +7,26 @@ This repo has a long history (event ladders, io, Codex, shield, Drivey, Teams). 
 Idli Desktop as sandboxes plus a command-line core.** The older material below is there to look things up, not to
 start from.
 
+## Checkpoint 2026-11-28: the core is silo, the app is a client in `desktop/`
+
+- **The app (Paseo setup) moved** from `benchmarks/runs/2026-11-06-oss-desktop-independent/cowork/` to `desktop/`.
+  The old path is a symlink to it.
+- **It imports the core as a pinned silo commit:** `desktop/core.lock`, `desktop/desktop/core.py`, and
+  `desktop/desktop/idli` as its only entry point. Read `desktop/README.md` and silo `docs/clients.md`.
+- **Record:** `chronology/2026-11-28T1751-core-and-clients.md`.
+- **Later the same day,** pairing through Signal: `desktop/core.py pair <url>`. `desktop/idli` then runs on silo's
+  API, in a per-tester container (silo branch `signal-desktop`). It went live on the DGX that evening: the bot runs
+  multi-tester mode, `silo-api.service` serves it, and the router (8185) routes `/v1/pair/*`, `/v1/idli` and
+  `/v1/version`. The DGX's own `desktop/idli` is paired (`~/idli-insights/config/core-remote.json`; `core.py unpair`
+  goes back to local). Silo `handoff/signal-desktop.md` lists what is left. Records:
+  `chronology/2026-11-28T1954-desktop-pairs-through-signal.md` and `chronology/2026-11-28T2155-pairing-live.md`.
+- **2026-11-29:** silo's setup page is real (Google sign-in through `silo.idli.cc` behind a Cloudflare email
+  gate, the person's real Drive folders, "All of my Drive", sync in the person's container). Paired,
+  `desktop/idli sync` triggers that same sync (`POST /v1/sync`); local syncs stay user-managed. The router also sends
+  `/v1/sync`, `/setup/*` and `/oauth/google/callback` to silo. `desktop/core.lock` pins silo d8040a5 (core 0.6.1).
+  Silo's guides: `docs/gateway.md`, `docs/sandboxes.md`. Record: `chronology/2026-11-29T1030-desktop-sync-via-silo.md`.
+- **Next to discuss:** a pairing screen in the app, and putting the app's left pane on `desktop/idli ask`.
+
 ## Checkpoint 2026-11-21: the scaffold core, hands-on (read in this order)
 
 **Moved:** the core now lives in `../silo` (branch `idli-core`, `core/`, `docs/handoff.md`); continue there. io stays

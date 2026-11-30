@@ -18,7 +18,7 @@ from test_journey import Fixture, FILES, home, journey, formserver, uiswitch, pr
 from playwright.sync_api import sync_playwright, expect
 
 # Fixed relative to the repo so this works in a clean checkout without the task file.
-SHOTS=Path(__file__).resolve().parents[5]/'benchmarks/runs/2026-11-14-drivey-journey/page-shots'
+SHOTS=Path(__file__).resolve().parents[2]/'benchmarks/runs/2026-11-14-drivey-journey/page-shots'
 
 
 class BrowserTests(Fixture):

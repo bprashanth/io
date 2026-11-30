@@ -6,7 +6,7 @@ installed into the app with one command). Built by `.github/workflows/idli-alpha
 ## What's in it
 
 - **The app:** Paseo 0.15.2 (`getpaseo/paseo` at `e896c05b`) with Idli's UI patch
-  (`benchmarks/runs/2026-11-06-oss-desktop-independent/cowork/desktop/paseo-idli-split.patch`, the same as idli26 on
+  (`desktop/desktop/paseo-idli-split.patch`, the same as idli26 on
   the test laptop). It has the Drivey split, the Builder (Claude Code first, `/sandbox`), sandboxes, Minis with
   ask, turn on and fork, and Idli's chart and question cards. The app keeps Paseo's name and data folders, so an
   existing Paseo install is replaced, not duplicated.
@@ -27,7 +27,7 @@ installed into the app with one command). Built by `.github/workflows/idli-alpha
    - **Windows:** run the Setup `.exe`. SmartScreen says "Windows protected your PC": click More info, then Run
      anyway. (Idli itself doesn't run on Windows in this alpha: see Known gaps.)
    - **Linux:** unpack the `.tar.gz` and run `./Paseo`, or `chmod +x` the AppImage and run it.
-2. **Install Claude Code, Python 3.10+, Node 20+ and npm.**
+2. **Install Claude Code, git, Python 3.10+, Node 20+ and npm.**
 3. **Install Idli from the kit:**
    ```sh
    tar -xzf idli-kit-<version>.tar.gz
@@ -48,9 +48,9 @@ installed into the app with one command). Built by `.github/workflows/idli-alpha
   - **Where the outputs go:** every output is a workflow artifact; nothing is published without a tag.
 - **Locally (Linux):** check out Paseo at `e896c05b`, then:
   ```sh
-  git apply <io>/benchmarks/runs/2026-11-06-oss-desktop-independent/cowork/desktop/paseo-idli-split.patch
+  git apply <io>/desktop/desktop/paseo-idli-split.patch
   npm ci && npm run build:desktop -- --publish never --linux tar.gz --x64
-  bash <io>/benchmarks/runs/2026-11-06-oss-desktop-independent/cowork/desktop/make-idli-kit.sh <version> <out dir>
+  bash <io>/desktop/desktop/make-idli-kit.sh <version> <out dir>
   ```
 - **Checked on the DGX (2026-11-18):**
   - The Linux arm64 build took 4 min 44 s: a 160 MB tar.gz, 484 MB unpacked.

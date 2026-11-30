@@ -19,7 +19,7 @@ import pytest
 from lib import ccproxy as cc, privacy as p
 from lib.privacy_engine.pseudonymize import PseudonymMap, normalise
 
-FIXTURE = Path(__file__).resolve().parents[3] / '2026-11-13-grounded-9b/fixtures/drive/households.xlsx'
+FIXTURE = Path(__file__).resolve().parents[2] / 'benchmarks/runs/2026-11-13-grounded-9b/fixtures/drive/households.xlsx'
 
 
 @pytest.fixture
