@@ -17,7 +17,8 @@ symlink to this folder, so the running services and existing Paseo workspaces ke
   - the `idli` command;
   - its two built-in interfaces (the terminal, and Signal);
   - the models it relies on.
-- **This app is one client.** Silo's `docs/clients.md` has the contract.
+- **This app is one client.** Silo's `docs/clients.md` has the contract, and a table of the three ways to run idli
+  (team CLI, this app local, this app paired) and which of them use `core.lock`.
 
 How the app imports the core:
 
